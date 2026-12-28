@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101b2b">
+  <title>Cat Translator AI | مترجم هوشمند گربه</title>
+  <style>
+    :root{--bg:#0b1422;--panel:#142238;--panel2:#1a2c45;--text:#f4f7fb;--muted:#a9b8ca;--cyan:#72d8e8;--gold:#ffc978;--line:#2a405d;--danger:#ff8d8d}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 80% -10%,#244365 0,transparent 38%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+    .wrap{width:min(100%,760px);margin:auto;padding:22px 16px 42px}
+    header{display:flex;align-items:center;gap:13px;margin:8px 0 22px}.logo{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#72d8e8,#3978a8);display:grid;place-items:center;font-size:29px;box-shadow:0 8px 25px #0005}
+    h1{font-size:21px;margin:0 0 5px}.sub{font-size:12px;color:var(--muted)}
+    .pill{margin-right:auto;border:1px solid #34516d;color:var(--cyan);padding:7px 10px;border-radius:30px;font-size:11px;white-space:nowrap}
+    .intro{background:linear-gradient(135deg,#1c3550,#142238);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:16px}
+    .intro h2{font-size:18px;margin:0 0 8px}.intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.9}
+    .camera{position:relative;overflow:hidden;border-radius:22px;background:#050a11;border:1px solid var(--line);aspect-ratio:4/3;display:grid;place-items:center}
+    video{width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1)} .placeholder{text-align:center;color:var(--muted);padding:20px}.placeholder .cat{font-size:56px;display:block;margin-bottom:10px}
+    .live{position:absolute;top:12px;right:12px;background:#101b2bcc;border:1px solid #ffffff22;padding:6px 10px;border-radius:20px;font-size:11px;display:none}.dot{display:inline-block;width:7px;height:7px;background:#ff6262;border-radius:50%;margin-left:6px}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+    button{font:inherit;border:0;border-radius:14px;padding:14px 10px;font-weight:bold;cursor:pointer;color:#071421;background:var(--cyan);min-height:48px}
+    button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+    .status{font-size:12px;color:var(--muted);min-height:20px;margin:7px 3px 15px}
+    .section-title{font-size:15px;margin:20px 2px 10px}
+    .result{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+    .result-top{display:flex;align-items:center;gap:10px}.result-icon{width:42px;height:42px;border-radius:14px;background:#28445c;display:grid;place-items:center;font-size:22px}
+    .result h3{font-size:15px;margin:0 0 4px}.confidence{font-size:11px;color:var(--gold)}.result p{font-size:13px;line-height:1.9;color:var(--muted);margin:13px 0 0}
+    .meter{height:7px;border-radius:9px;background:#26384e;margin-top:13px;overflow:hidden}.meter span{display:block;width:0;height:100%;background:linear-gradient(90deg,#72d8e8,#ffc978);transition:width .4s}
+    .note{font-size:11px;line-height:1.8;color:#91a2b7;background:#101c2c;border:1px solid #25384f;padding:12px;border-radius:14px;margin-top:14px}
+    .footer{text-align:center;color:#71849b;font-size:10px;margin-top:22px}
+    @media(max-width:420px){.pill{display:none}.wrap{padding:16px 12px 30px}h1{font-size:19px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="logo">🐱</div>
+    <div><h1>Cat Translator AI</h1><div class="sub">مترجم و تحلیلگر هوشمند صدای گربه</div></div>
+    <div class="pill">نسخه آزمایشی ۰٫۱</div>
+  </header>
+
+  <section class="intro">
+    <h2>با گربه‌ات بهتر ارتباط بگیر</h2>
+    <p>دوربین و میکروفون را فعال کن، چند ثانیه از صدای گربه ضبط کن و اطلاعات اولیه را برای تحلیل آماده کن.</p>
+  </section>
+
+  <section class="camera" aria-label="نمای دوربین">
+    <video id="video" autoplay playsinline muted></video>
+    <div class="placeholder" id="placeholder"><span class="cat">🐈</span>برای شروع، دوربین را روشن کن</div>
+    <div class="live" id="live"><span class="dot"></span>دوربین فعال است</div>
+  </section>
+
+  <div class="controls">
+    <button id="cameraBtn">📷 روشن کردن دوربین</button>
+    <button id="recordBtn" class="secondary" disabled>🎙️ شروع ضبط صدا</button>
+    <button id="stopBtn" class="secondary" disabled>⏹ توقف ضبط</button>
+    <button id="analyzeBtn" class="secondary" disabled>✨ تحلیل آزمایشی</button>
+  </div>
+  <div class="status" id="status" role="status">وضعیت: آماده شروع</div>
+  <audio id="playback" controls style="width:100%;display:none"></audio>
+
+  <h2 class="section-title">نتیجه تحلیل</h2>
+  <section class="result" aria-live="polite">
+    <div class="result-top">
+      <div class="result-icon">💬</div>
+      <div><h3 id="resultTitle">هنوز صدایی تحلیل نشده است</h3><div class="confidence" id="confidence">منتظر ضبط صدا</div></div>
+    </div>
+    <div class="meter"><span id="meter"></span></div>
+    <p id="resultText">پس از ضبط صدای گربه، دکمه «تحلیل آزمایشی» را بزن. این نسخه فقط آماده‌سازی ضبط و رابط کاربری را آزمایش می‌کند؛ هنوز مدل واقعی تشخیص زبان یا احساسات گربه به آن متصل نیست.</p>
+  </section>
+
+  <div class="note">🔒 حریم خصوصی: دوربین و میکروفون فقط پس از لمس دکمه و تأیید اجازه مرورگر فعال می‌شوند. برای دسترسی به آن‌ها معمولاً باید این صفحه روی HTTPS یا localhost اجرا شود.</div>
+  <div class="footer">Cat Translator AI · Prototype 0.1 · تحلیل احساسات و خواسته‌ها در نسخه‌های بعدی با مدل هوش مصنوعی اضافه می‌شود.</div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const video=$('video'), cameraBtn=$('cameraBtn'), recordBtn=$('recordBtn'), stopBtn=$('stopBtn'), analyzeBtn=$('analyzeBtn');
+  const status=$('status'), playback=$('playback');
+  let stream=null, recorder=null, chunks=[], audioBlob=null;
+
+  cameraBtn.addEventListener('click', async () => {
+    try {
+      if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; video.srcObject=null; video.style.display='none'; $('placeholder').style.display='block'; $('live').style.display='none'; cameraBtn.textContent='📷 روشن کردن دوربین'; recordBtn.disabled=true; status.textContent='دوربین خاموش شد.'; return; }
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true});
+      video.srcObject=stream; video.style.display='block'; $('placeholder').style.display='none'; $('live').style.display='block';
+      cameraBtn.textContent='📷 خاموش کردن دوربین'; recordBtn.disabled=false; status.textContent='دوربین و میکروفون فعال شدند. می‌توانی ضبط را شروع کنی.';
+    } catch(e) { status.textContent='دسترسی انجام نشد. اجازه دوربین و میکروفون را در مرورگر بررسی کن؛ '+e.message; }
+  });
+
+  recordBtn.addEventListener('click', () => {
+    if(!stream) return;
+    chunks=[]; audioBlob=null;
+    const audioStream=new MediaStream(stream.getAudioTracks());
+    const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'';
+    recorder=new MediaRecorder(audioStream,mime?{mimeType:mime}:{});
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    recorder.onstop=()=>{
+      audioBlob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+      playback.src=URL.createObjectURL(audioBlob); playback.style.display='block';
+      analyzeBtn.disabled=false; status.textContent='ضبط تمام شد. صدای ضبط‌شده را می‌توانی گوش کنی و تحلیل آزمایشی را بزنی.';
+    };
+    recorder.start(); recordBtn.disabled=true; stopBtn.disabled=false; analyzeBtn.disabled=true;
+    status.textContent='در حال ضبط صدای گربه…';
+  });
+  stopBtn.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();recordBtn.disabled=false;stopBtn.disabled=true}});
+  analyzeBtn.addEventListener('click',()=>{
+    if(!audioBlob)return;
+    $('resultTitle').textContent='فایل صوتی آماده تحلیل هوش مصنوعی است';
+    $('confidence').textContent='تحلیل واقعی هنوز متصل نشده';
+    $('resultText').textContent='صدای گربه با موفقیت ضبط شد. برای تشخیص اینکه گربه احتمالاً گرسنه، مضطرب، خوشحال یا ناراحت است، در مرحله بعد باید مدل تحلیل صوت و سپس مدل بینایی برای بررسی حالت بدن و گوش‌ها به این برنامه متصل شود. از روی یک صدای کوتاه نمی‌توان خواسته گربه را با اطمینان تعیین کرد.';
+    $('meter').style.width='18%';
+    status.textContent='آزمایش رابط کاربری موفق بود؛ هنوز نتیجه تشخیص هوشمند تولید نشده است.';
+  });
+})();
+</script>
+</body>
+</html>
